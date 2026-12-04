@@ -1,0 +1,41 @@
+name: Release Nuxt Keycloak
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Inspect the tarball without publishing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/nuxt-keycloak
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - run: npm install -g npm@latest
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npm pack --dry-run
+
+      - if: ${{ !inputs.dry_run }}
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NUXT_KEYCLOAK_BOOTSTRAP_TOKEN }}

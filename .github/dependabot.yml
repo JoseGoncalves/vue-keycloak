@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: 'npm'
-    directory: '/'
+    directory: '/packages/vue-keycloak'
     schedule:
       interval: 'daily'
     open-pull-requests-limit: 10
@@ -48,3 +48,25 @@ updates:
           - 'semantic-release'
           - '@semantic-release/*'
           - 'conventional-changelog-*'
+
+  - package-ecosystem: 'npm'
+    directory: '/packages/nuxt-keycloak'
+    schedule:
+      interval: 'daily'
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: 'chore'
+    ignore:
+      - dependency-name: 'nuxt'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@josempgon/vue-keycloak'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'keycloak-js'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+    groups:
+      build:
+        patterns:
+          - 'rimraf'
+          - 'typescript'

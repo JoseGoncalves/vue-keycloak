@@ -29,23 +29,46 @@ A small Vue wrapper library for the [Keycloak JavaScript adapter](https://www.ke
 
 ## Installation
 
-Using npm:
+Run the line for your package manager.
+
+### Vue
 
 ```bash
-npm install @josempgon/vue-keycloak
-```
-
-Using yarn:
-
-```bash
+npm install @josempgon/vue-keycloak keycloak-js
+bun add @josempgon/vue-keycloak keycloak-js
+pnpm add @josempgon/vue-keycloak keycloak-js
 yarn add @josempgon/vue-keycloak keycloak-js
 ```
 
-Using pnpm:
+### Nuxt
+
+For Nuxt 4.7.1 or later in the 4.x series, use the `@josempgon/nuxt-keycloak` module.
+
+To try the module before it is published, see [how to build and install it locally](./packages/nuxt-keycloak/README.md#development).
 
 ```bash
-pnpm add @josempgon/vue-keycloak keycloak-js
+npm install @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
+bun add @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
+pnpm add @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
+yarn add @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
 ```
+
+Register the module in `nuxt.config.ts`:
+
+```typescript
+export default defineNuxtConfig({
+  modules: ['@josempgon/nuxt-keycloak'],
+  vueKeycloak: {
+    url: 'https://id.example.com',
+    realm: 'my-realm',
+    clientId: 'my-app',
+  },
+})
+```
+
+The module initializes Keycloak in the browser, so the app can use SSR and visitors can browse as guests. Use `useKeycloak()` and `getToken()` from `@josempgon/vue-keycloak` in client-side code.
+
+See the [Nuxt module documentation](./packages/nuxt-keycloak/README.md#configuration) for sign-in and Keycloak client settings.
 
 ## Use Plugin
 
@@ -268,3 +291,19 @@ Maintained and extended by José Miguel Gonçalves (2021-present).
 [InitOptions]: https://github.com/keycloak/keycloak-js/blob/26.2.1/lib/keycloak.d.ts#L82-L231
 [TokenParsed]: https://github.com/keycloak/keycloak-js/blob/26.2.1/lib/keycloak.d.ts#L360-L375
 [Instance]: https://github.com/keycloak/keycloak-js/blob/26.2.1/lib/keycloak.d.ts#L399-L685
+
+# Vue Keycloak
+
+Keycloak integrations for Vue 3 and Nuxt 4, using the [Keycloak JavaScript adapter](https://www.keycloak.org/securing-apps/javascript-adapter).
+
+| npm package | Requirements | Documentation |
+| --- | --- | --- |
+| `@josempgon/vue-keycloak` | Vue 3.4+ | [Vue plugin and composables](./packages/vue-keycloak) · [Changelog](./packages/vue-keycloak/CHANGELOG.md) |
+| `@josempgon/nuxt-keycloak` | Nuxt 4.7.1+ (4.x) | [Nuxt module setup](./packages/nuxt-keycloak/README.md#configuration) |
+
+
+## Development
+
+Each package has its own lockfile. To build a package locally, run `npm ci` and `npm run build` in its directory. Run `npm test` in `packages/vue-keycloak` for the Vue library's test suite.
+
+[Apache License 2.0](./LICENSE)
