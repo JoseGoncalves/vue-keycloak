@@ -2,9 +2,18 @@
 
 `@josempgon/nuxt-keycloak` integrates [`@josempgon/vue-keycloak`](https://github.com/JoseGoncalves/vue-keycloak) with Nuxt 4.7.1 and later in the 4.x series. It uses the Nuxt Kit provided by your Nuxt installation.
 
+## Installation
+
+In an existing Nuxt app, run the line for your package manager. To try the module before it is published, [build and install it locally](#development).
+
 ```bash
 npm install @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
+bun add @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
+pnpm add @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
+yarn add @josempgon/nuxt-keycloak @josempgon/vue-keycloak keycloak-js
 ```
+
+## Configuration
 
 In `nuxt.config.ts`:
 
@@ -27,7 +36,13 @@ For authenticated requests, call `getToken()` from `@josempgon/vue-keycloak` in 
 
 ## Development
 
-From `packages/nuxt-keycloak`, run `npm ci`, `npm run build`, and `npm pack --dry-run` to inspect the package. The build uses the released Vue package as a peer; to test changes to both packages together, install both locally built tarballs in a Nuxt app.
+From `packages/nuxt-keycloak`, run `npm ci`, `npm run build`, and `npm pack`. Then install the resulting tarball in your Nuxt app:
+
+```bash
+npm install /path/to/josempgon-nuxt-keycloak-VERSION.tgz @josempgon/vue-keycloak keycloak-js
+```
+
+Use the filename printed by `npm pack`. To test changes to both packages together, build and pack `packages/vue-keycloak` as well, then install its tarball in place of `@josempgon/vue-keycloak` in the command above.
 
 ## Releasing
 

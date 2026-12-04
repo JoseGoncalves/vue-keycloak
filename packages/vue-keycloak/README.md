@@ -31,22 +31,13 @@ For Nuxt 4, see the separate [`@josempgon/nuxt-keycloak` package](https://github
 
 ## Installation
 
-Using npm:
+Run the line for your package manager.
 
 ```bash
-npm install @josempgon/vue-keycloak
-```
-
-Using yarn:
-
-```bash
-yarn add @josempgon/vue-keycloak keycloak-js
-```
-
-Using pnpm:
-
-```bash
+npm install @josempgon/vue-keycloak keycloak-js
+bun add @josempgon/vue-keycloak keycloak-js
 pnpm add @josempgon/vue-keycloak keycloak-js
+yarn add @josempgon/vue-keycloak keycloak-js
 ```
 
 ## Use Plugin
