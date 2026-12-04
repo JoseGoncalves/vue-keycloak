@@ -22,6 +22,8 @@ A small Vue wrapper library for the [Keycloak JavaScript adapter](https://www.ke
 
 > This library is made for [Vue 3](https://vuejs.org/) with the [Composition API](https://vuejs.org/guide/extras/composition-api-faq.html#what-is-composition-api).
 
+For Nuxt 4, see the separate [`@josempgon/nuxt-keycloak` package](https://github.com/JoseGoncalves/vue-keycloak/tree/master/packages/nuxt-keycloak).
+
 ## Requirements
 
 - [Vue](https://vuejs.org/) 3.4+
