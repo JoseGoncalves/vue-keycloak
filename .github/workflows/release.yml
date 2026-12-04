@@ -17,6 +17,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/vue-keycloak
     steps:
       - uses: actions/checkout@v7
         with:

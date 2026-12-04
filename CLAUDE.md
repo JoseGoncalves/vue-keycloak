@@ -6,7 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `@josempgon/vue-keycloak` is a Vue 3 wrapper library for the [Keycloak JavaScript adapter](https://www.keycloak.org/securing-apps/javascript-adapter). It provides a Vue plugin (`vueKeycloak`) and a composable (`useKeycloak`) for integrating Keycloak authentication into Vue 3 apps using the Composition API.
 
+The Vue package is in `packages/vue-keycloak`.
+
 ## Commands
+
+Run the Vue commands from `packages/vue-keycloak`.
 
 ```bash
 # Install dependencies
@@ -35,7 +39,7 @@ npm run format:check
 
 ## Architecture
 
-The library is composed of a small set of modules in `src/`:
+The Vue library is composed of a small set of modules in `packages/vue-keycloak/src/`:
 
 - **`state.ts`** — Shared reactive state (using Vue's `reactive` + `shallowRef`). This is the single source of truth for all auth state (`isAuthenticated`, `isPending`, `hasFailed`, `error`, `token`, etc.). All other modules update state by calling the setter functions exported here.
 
@@ -57,7 +61,7 @@ TypeScript sources are first compiled to `dist-transpiled/` via `tsc`, then bund
 
 ## Releases
 
-Releases are **triggered manually** — run the `Release` workflow (`.github/workflows/release.yml`) from the GitHub Actions tab. It is `workflow_dispatch` only, so nothing publishes on push. It exposes a `dry_run` input that adds `--dry-run`. Version bump, changelog, Git tag, and npm publish are all derived from conventional commits by `semantic-release`. The `release.config.js` controls changelog generation and Git tagging. Use conventional commit format (`feat:`, `fix:`, `chore:`, etc.) for all commits.
+Vue releases are **triggered manually** — run the `Release` workflow (`.github/workflows/release.yml`) from the GitHub Actions tab. It is `workflow_dispatch` only, so nothing publishes on push. It exposes a `dry_run` input that adds `--dry-run`. Version bump, changelog, Git tag, and npm publish are all derived from conventional commits by `semantic-release`. The `packages/vue-keycloak/release.config.js` controls changelog generation and Git tagging. Use conventional commit format (`feat:`, `fix:`, `chore:`, etc.) for all commits.
 
 Publishing uses npm **trusted publishing (OIDC)** — there is no `NPM_TOKEN` secret, which is why the job needs `id-token: write`. The workflow builds explicitly before `semantic-release` because `files` is `dist/` and there is no `prepare`/`prepublishOnly` script.
 
