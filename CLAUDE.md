@@ -47,7 +47,7 @@ The library is composed of a small set of modules in `src/`:
 
 - **`const.ts`** — Default `KeycloakInitOptions` (`flow: 'standard'`, `checkLoginIframe: false`, `onLoad: 'login-required'`).
 
-- **`utils.ts`** — Small type-guard utilities (`isNil`, `isFunction`, `isString`, `isArray`).
+- **`utils.ts`** — Small type-guard utilities (`isNil`, `isFunction`, `isNumber`, `isString`, `isArray`).
 
 - **`index.ts`** — Public API: re-exports `getToken`, `login`, `logout`, `register`, everything from `composable.ts`, everything from `plugin.ts`, and the keycloak-js option types of `login`/`logout`/`register`.
 

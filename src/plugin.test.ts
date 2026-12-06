@@ -1,13 +1,14 @@
 import type { KeycloakConfig } from 'keycloak-js'
 import { vueKeycloak } from './plugin'
-import { createKeycloak, initKeycloak } from './keycloak'
-import { defaultInitConfig } from './const'
+import { configureAutoRefresh, createKeycloak, initKeycloak } from './keycloak'
+import { defaultAutoRefreshMinValidity, defaultInitConfig } from './const'
 import { state, clearFailure } from './state'
 
 jest.mock('./keycloak', () => {
   return {
     initKeycloak: jest.fn(),
     createKeycloak: jest.fn(),
+    configureAutoRefresh: jest.fn(),
   }
 })
 
@@ -30,6 +31,7 @@ describe('vueKeycloak', () => {
     }
     ;(createKeycloak as jest.Mock).mockClear()
     ;(initKeycloak as jest.Mock).mockClear()
+    ;(configureAutoRefresh as jest.Mock).mockClear()
     ;(createKeycloak as jest.Mock).mockImplementation(() => ({ isMyKeycloak: true }))
     ;(initKeycloak as jest.Mock).mockImplementation(() => undefined)
     jest.spyOn(console, 'error').mockImplementation(() => {})
@@ -114,5 +116,61 @@ describe('vueKeycloak', () => {
     })
 
     expect(initKeycloak as jest.Mock).toHaveBeenCalledWith({ ...defaultInitConfig, flow: 'my-flow' })
+  })
+
+  describe('autoRefresh', () => {
+    test('should leave auto refresh off by default', async () => {
+      await vueKeycloak.install(appMock, { config: keycloakConfig })
+
+      expect(configureAutoRefresh as jest.Mock).toHaveBeenCalledWith(undefined)
+    })
+
+    test('should leave auto refresh off when set to false', async () => {
+      await vueKeycloak.install(appMock, { config: keycloakConfig, autoRefresh: false })
+
+      expect(configureAutoRefresh as jest.Mock).toHaveBeenCalledWith(undefined)
+    })
+
+    test('should use the default minValidity when set to true', async () => {
+      await vueKeycloak.install(appMock, { config: keycloakConfig, autoRefresh: true })
+
+      expect(configureAutoRefresh as jest.Mock).toHaveBeenCalledWith(defaultAutoRefreshMinValidity)
+    })
+
+    test('should use the default minValidity when the options omit it', async () => {
+      await vueKeycloak.install(appMock, { config: keycloakConfig, autoRefresh: {} })
+
+      expect(configureAutoRefresh as jest.Mock).toHaveBeenCalledWith(defaultAutoRefreshMinValidity)
+    })
+
+    test('should use the given minValidity', async () => {
+      await vueKeycloak.install(appMock, { config: keycloakConfig, autoRefresh: { minValidity: 60 } })
+
+      expect(configureAutoRefresh as jest.Mock).toHaveBeenCalledWith(60)
+    })
+
+    test('should configure auto refresh before init', async () => {
+      await vueKeycloak.install(appMock, { config: keycloakConfig, autoRefresh: true })
+
+      const configureOrder = (configureAutoRefresh as jest.Mock).mock.invocationCallOrder[0]
+      const initOrder = (initKeycloak as jest.Mock).mock.invocationCallOrder[0]
+      expect(configureOrder).toBeLessThan(initOrder)
+    })
+
+    test.each([-1, Number.NaN, Number.POSITIVE_INFINITY, '30'])(
+      'should have error if minValidity is %p',
+      async minValidity => {
+        await vueKeycloak.install(appMock, {
+          config: keycloakConfig,
+          autoRefresh: { minValidity: minValidity as number },
+        })
+
+        expect(state.hasFailed).toBe(true)
+        expect(state.error?.message).toBe('The autoRefresh minValidity must be a non-negative number')
+        expect(state.isPending).toBe(false)
+        expect(createKeycloak as jest.Mock).not.toHaveBeenCalled()
+        expect(initKeycloak as jest.Mock).not.toHaveBeenCalled()
+      },
+    )
   })
 })

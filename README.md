@@ -75,6 +75,7 @@ app.use(vueKeycloak, {
 | ----------- | --------------------------------------------- | -------- | ---------------------------------------- |
 | config      | [`KeycloakConfig`][Config]                    | Yes      | Keycloak configuration.                  |
 | initOptions | [`KeycloakInitOptions`][InitOptions]          | No       | Keycloak init options.                   |
+| autoRefresh | `boolean \| { minValidity?: number }`         | No       | Background refresh of the access token. Off by default. See [Automatic Token Refresh](#automatic-token-refresh). |
 
 #### `initOptions` Default Value
 
@@ -190,7 +191,33 @@ instance.interceptors.request.use(
 )
 ```
 
-Always call `getToken()` when you need a token to send. The `token` value exposed by `useKeycloak()` is a snapshot from the last time the token was set — it is not refreshed in the background, so it will eventually expire in place and be rejected by your API. `getToken()` refreshes it when needed and updates the reactive state.
+Always call `getToken()` when you need a token to send. The `token` value exposed by `useKeycloak()` is a snapshot from the last time the token was set — unless [`autoRefresh`](#automatic-token-refresh) is enabled, it is not refreshed in the background, so it will eventually expire in place and be rejected by your API. `getToken()` refreshes it when needed and updates the reactive state.
+
+### Automatic Token Refresh
+
+Enable `autoRefresh` to refresh the access token in the background, shortly before it expires. The reactive token state (`token`, `decodedToken`, `roles`, …) then stays current while the app is open:
+
+```typescript
+app.use(vueKeycloak, {
+  config: { /* ... */ },
+  autoRefresh: true, // refreshes 30 seconds before the access token expires
+})
+```
+
+```typescript
+app.use(vueKeycloak, {
+  config: { /* ... */ },
+  autoRefresh: { minValidity: 60 }, // refreshes 60 seconds before the access token expires
+})
+```
+
+The library schedules the refresh on its own timer. It does not set any keycloak-js callback (`onTokenExpired`, `onAuthLogout`, …), so those remain free for your application.
+
+A few things to be aware of:
+
+- **Idle sessions are kept alive.** Every refresh counts as activity for Keycloak's *SSO Session Idle* timeout, so a user with the app open stays logged in until *SSO Session Max* is reached.
+- **A failed refresh stops the timer.** The failure is reported through `hasFailed` and `error`. The timer starts again the next time a token refresh succeeds, for example on your next `getToken()` call.
+- If `minValidity` is longer than half of the token lifetime, the refresh happens half way through the lifetime instead.
 
 ## Login, Logout and Registration
 

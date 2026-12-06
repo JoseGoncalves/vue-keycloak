@@ -1,4 +1,4 @@
-import { createKeycloak, getToken, initKeycloak, login, logout, register } from './keycloak'
+import { configureAutoRefresh, createKeycloak, getToken, initKeycloak, login, logout, register } from './keycloak'
 import Keycloak from 'keycloak-js'
 import type { KeycloakConfig } from 'keycloak-js'
 import { clearFailure, clearToken, hasFailed, isAuthenticated, isPending, setKeycloak, setToken } from './state'
@@ -285,6 +285,174 @@ describe('keycloak', () => {
 
       await expect(action()).rejects.toThrow(new RegExp(`^${fallbackMessage}$`))
       expect(hasFailed).toHaveBeenCalledWith(expect.objectContaining({ message: fallbackMessage }))
+    })
+  })
+
+  describe('auto refresh', () => {
+    const now = 1_700_000_000
+
+    const mockSession = (overrides: Record<string, unknown> = {}): Record<string, unknown> => {
+      const session: Record<string, unknown> = {
+        authenticated: true,
+        token: 'abc',
+        tokenParsed: { sub: 'abc', iat: now, exp: now + 300 },
+        timeSkew: 0,
+        init: jest.fn().mockImplementation(() => Promise.resolve(true)),
+        ...overrides,
+      }
+      if (!('updateToken' in overrides)) {
+        // Each refresh hands out a token that is valid for another 300 seconds.
+        session.updateToken = jest.fn().mockImplementation(() => {
+          const issuedAt = Math.floor(Date.now() / 1000)
+          session.tokenParsed = { sub: 'abc', iat: issuedAt, exp: issuedAt + 300 }
+          return Promise.resolve(true)
+        })
+      }
+      return session
+    }
+
+    const startSession = async (session: Record<string, unknown>): Promise<void> => {
+      ;(Keycloak as jest.Mock).mockImplementation(() => session)
+      createKeycloak(keycloakConfig)
+      await initKeycloak(defaultInitConfig)
+    }
+
+    beforeEach(() => {
+      jest.useFakeTimers()
+      jest.setSystemTime(now * 1000)
+    })
+
+    afterEach(() => {
+      configureAutoRefresh(undefined)
+      jest.useRealTimers()
+    })
+
+    test('should not refresh when auto refresh is off', async () => {
+      const session = mockSession()
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(3_600_000)
+
+      expect(session.updateToken).not.toHaveBeenCalled()
+    })
+
+    test('should refresh minValidity seconds before the token expires', async () => {
+      configureAutoRefresh(30)
+      const session = mockSession()
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(269_000)
+      expect(session.updateToken).not.toHaveBeenCalled()
+
+      await jest.advanceTimersByTimeAsync(1_000)
+      expect(session.updateToken).toHaveBeenCalledWith(30)
+      expect(setToken).toHaveBeenCalledTimes(2)
+    })
+
+    test('should keep refreshing as each new token arrives', async () => {
+      configureAutoRefresh(30)
+      const session = mockSession()
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(270_000)
+      await jest.advanceTimersByTimeAsync(270_000)
+
+      expect(session.updateToken).toHaveBeenCalledTimes(2)
+    })
+
+    test('should account for the clock difference with the server', async () => {
+      configureAutoRefresh(30)
+      const session = mockSession({ timeSkew: 10 })
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(279_000)
+      expect(session.updateToken).not.toHaveBeenCalled()
+
+      await jest.advanceTimersByTimeAsync(1_000)
+      expect(session.updateToken).toHaveBeenCalledTimes(1)
+    })
+
+    test('should start no earlier than half way through a short token lifetime', async () => {
+      configureAutoRefresh(300)
+      const session = mockSession({ tokenParsed: { sub: 'abc', iat: now, exp: now + 60 } })
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(29_000)
+      expect(session.updateToken).not.toHaveBeenCalled()
+
+      await jest.advanceTimersByTimeAsync(1_000)
+      expect(session.updateToken).toHaveBeenCalledTimes(1)
+    })
+
+    test('should stop after a failed refresh and report the failure', async () => {
+      configureAutoRefresh(30)
+      const session = mockSession({
+        updateToken: jest.fn().mockImplementation(() => Promise.reject(new Error('network down'))),
+      })
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(3_600_000)
+
+      expect(session.updateToken).toHaveBeenCalledTimes(1)
+      expect(hasFailed).toHaveBeenCalledWith(expect.objectContaining({ message: 'network down' }))
+    })
+
+    test('should resume once the application refreshes the token again', async () => {
+      configureAutoRefresh(30)
+      let fail = true
+      const session = mockSession()
+      const refresh = session.updateToken as jest.Mock
+      session.updateToken = jest.fn().mockImplementation((minValidity: number) => {
+        if (fail) {
+          fail = false
+          return Promise.reject(new Error('network down'))
+        }
+        return refresh(minValidity)
+      })
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(270_000)
+      await getToken(-1)
+      await jest.advanceTimersByTimeAsync(270_000)
+
+      expect(session.updateToken).toHaveBeenCalledTimes(3)
+    })
+
+    test('should not schedule a refresh when init reports no session', async () => {
+      configureAutoRefresh(30)
+      const session = mockSession({
+        token: undefined,
+        tokenParsed: undefined,
+        init: jest.fn().mockImplementation(() => Promise.resolve(false)),
+      })
+      await startSession(session)
+
+      await jest.advanceTimersByTimeAsync(3_600_000)
+
+      expect(session.updateToken).not.toHaveBeenCalled()
+    })
+
+    test('should cancel the pending refresh when auto refresh is turned off', async () => {
+      configureAutoRefresh(30)
+      const session = mockSession()
+      await startSession(session)
+
+      configureAutoRefresh(undefined)
+      await jest.advanceTimersByTimeAsync(3_600_000)
+
+      expect(session.updateToken).not.toHaveBeenCalled()
+    })
+
+    test('should cancel the pending refresh when a new adapter is created', async () => {
+      configureAutoRefresh(30)
+      const session = mockSession()
+      await startSession(session)
+
+      ;(Keycloak as jest.Mock).mockImplementation(() => mockSession())
+      createKeycloak(keycloakConfig)
+      await jest.advanceTimersByTimeAsync(3_600_000)
+
+      expect(session.updateToken).not.toHaveBeenCalled()
     })
   })
 })

@@ -5,3 +5,5 @@ export const defaultInitConfig: KeycloakInitOptions = {
   checkLoginIframe: false,
   onLoad: 'login-required',
 }
+
+export const defaultAutoRefreshMinValidity = 30

@@ -1,4 +1,4 @@
-import { isArray, isFunction, isNil, isString, toError } from './utils'
+import { isArray, isFunction, isNil, isNumber, isString, toError } from './utils'
 
 describe('util', () => {
   const arr: unknown[] = []
@@ -28,6 +28,21 @@ describe('util', () => {
       expect(isFunction(undefined)).toBe(false)
       expect(isFunction(null)).toBe(false)
       expect(isFunction(str)).toBe(false)
+    })
+  })
+
+  describe('isNumber', () => {
+    test('should return true if it is a number', () => {
+      expect(isNumber(0)).toBe(true)
+      expect(isNumber(30)).toBe(true)
+      expect(isNumber(Number.NaN)).toBe(true)
+      expect(isNumber('30')).toBe(false)
+      expect(isNumber(fun)).toBe(false)
+      expect(isNumber(prom)).toBe(false)
+      expect(isNumber(arr)).toBe(false)
+      expect(isNumber(obj)).toBe(false)
+      expect(isNumber(undefined)).toBe(false)
+      expect(isNumber(null)).toBe(false)
     })
   })
 

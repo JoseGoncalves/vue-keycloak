@@ -1,13 +1,30 @@
 import type { App, ObjectPlugin } from 'vue'
 import type { KeycloakConfig, KeycloakInitOptions } from 'keycloak-js'
 import { hasFailed, isPending } from './state'
-import { defaultInitConfig } from './const'
-import { createKeycloak, initKeycloak } from './keycloak'
-import { isFunction, isNil } from './utils'
+import { defaultAutoRefreshMinValidity, defaultInitConfig } from './const'
+import { configureAutoRefresh, createKeycloak, initKeycloak } from './keycloak'
+import { isFunction, isNil, isNumber } from './utils'
+
+interface AutoRefreshOptions {
+  minValidity?: number
+}
 
 interface KeycloakPluginConfig {
   config: KeycloakConfig
   initOptions?: KeycloakInitOptions
+  autoRefresh?: boolean | AutoRefreshOptions
+}
+
+// Returns the lead time in seconds, undefined when auto refresh is off, or null when the option is invalid.
+function resolveAutoRefresh(autoRefresh: KeycloakPluginConfig['autoRefresh']): number | undefined | null {
+  if (isNil(autoRefresh) || autoRefresh === false) {
+    return undefined
+  }
+  if (autoRefresh === true) {
+    return defaultAutoRefreshMinValidity
+  }
+  const minValidity = autoRefresh.minValidity ?? defaultAutoRefreshMinValidity
+  return isNumber(minValidity) && Number.isFinite(minValidity) && minValidity >= 0 ? minValidity : null
 }
 
 type KeycloakConfigAsyncFactory = () => Promise<KeycloakPluginConfig>
@@ -48,6 +65,13 @@ export const vueKeycloak: ObjectPlugin = {
       return
     }
 
+    const autoRefreshMinValidity = resolveAutoRefresh(keycloakPluginConfig.autoRefresh)
+    if (autoRefreshMinValidity === null) {
+      isPending(false)
+      hasFailed(new Error('The autoRefresh minValidity must be a non-negative number'))
+      return
+    }
+
     const keycloakConfig = keycloakPluginConfig.config
     const keycloakInitOptions: KeycloakInitOptions = !isNil(keycloakPluginConfig.initOptions)
       ? { ...defaultInitConfig, ...keycloakPluginConfig.initOptions }
@@ -55,6 +79,7 @@ export const vueKeycloak: ObjectPlugin = {
 
     const _keycloak = createKeycloak(keycloakConfig)
     app.config.globalProperties.$keycloak = _keycloak
+    configureAutoRefresh(autoRefreshMinValidity)
 
     await initKeycloak(keycloakInitOptions)
   },
