@@ -1,4 +1,7 @@
 import { useKeycloak } from './composable'
+import { login, logout, register } from './keycloak'
+
+jest.mock('keycloak-js', () => jest.fn())
 import { state, setToken } from './state'
 
 describe('useKeycloak', () => {
@@ -12,6 +15,15 @@ describe('useKeycloak', () => {
       expect(token.value).toBe('')
       expect(username.value).toBe('')
       expect(roles.value).toStrictEqual([])
+    })
+  })
+  describe('actions', () => {
+    test('should return the login, logout and register functions', () => {
+      const composable = useKeycloak()
+
+      expect(composable.login).toBe(login)
+      expect(composable.logout).toBe(logout)
+      expect(composable.register).toBe(register)
     })
   })
   describe('hasRoles', () => {

@@ -39,17 +39,17 @@ The library is composed of a small set of modules in `src/`:
 
 - **`state.ts`** — Shared reactive state (using Vue's `reactive` + `shallowRef`). This is the single source of truth for all auth state (`isAuthenticated`, `isPending`, `hasFailed`, `error`, `token`, etc.). All other modules update state by calling the setter functions exported here.
 
-- **`keycloak.ts`** — Manages the singleton `$keycloak` (keycloak-js) instance. Exports `createKeycloak`, `initKeycloak`, and `getToken`. State mutations flow through `state.ts` setters.
+- **`keycloak.ts`** — Manages the singleton `$keycloak` (keycloak-js) instance. Exports `createKeycloak`, `initKeycloak`, `getToken`, and the `login`/`logout`/`register` wrappers (thin pass-throughs to the adapter). State mutations flow through `state.ts` setters.
 
 - **`plugin.ts`** — Vue plugin (`vueKeycloak`) that accepts either a static config object or an async factory function. Merges user-provided `initOptions` with defaults from `const.ts`, then calls `createKeycloak` + `initKeycloak`.
 
-- **`composable.ts`** — Exports `useKeycloak()` which combines the `keycloak` shallowRef, `toRefs(state)` spread, and helper functions (`hasRoles`, `hasResourceRoles`).
+- **`composable.ts`** — Exports `useKeycloak()` which combines the `keycloak` shallowRef, `toRefs(state)` spread, and helper functions (`hasRoles`, `hasResourceRoles`, `login`, `logout`, `register`).
 
 - **`const.ts`** — Default `KeycloakInitOptions` (`flow: 'standard'`, `checkLoginIframe: false`, `onLoad: 'login-required'`).
 
 - **`utils.ts`** — Small type-guard utilities (`isNil`, `isFunction`, `isString`, `isArray`).
 
-- **`index.ts`** — Public API: re-exports `getToken`, everything from `composable.ts`, and everything from `plugin.ts`.
+- **`index.ts`** — Public API: re-exports `getToken`, `login`, `logout`, `register`, everything from `composable.ts`, everything from `plugin.ts`, and the keycloak-js option types of `login`/`logout`/`register`.
 
 ## Build Pipeline
 

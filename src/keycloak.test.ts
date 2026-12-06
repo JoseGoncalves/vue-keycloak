@@ -1,4 +1,4 @@
-import { createKeycloak, getToken, initKeycloak } from './keycloak'
+import { createKeycloak, getToken, initKeycloak, login, logout, register } from './keycloak'
 import Keycloak from 'keycloak-js'
 import type { KeycloakConfig } from 'keycloak-js'
 import { clearFailure, clearToken, hasFailed, isAuthenticated, isPending, setKeycloak, setToken } from './state'
@@ -244,6 +244,47 @@ describe('keycloak', () => {
       expect(hasFreshFailed).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'Keycloak is not initialised. Call createKeycloak() first.' }),
       )
+    })
+  })
+
+  describe.each([
+    { name: 'login', action: login, fallbackMessage: 'Failed to log in', options: { redirectUri: 'https://app/' } },
+    { name: 'logout', action: logout, fallbackMessage: 'Failed to log out', options: { redirectUri: 'https://app/' } },
+    {
+      name: 'register',
+      action: register,
+      fallbackMessage: 'Failed to open the registration page',
+      options: { locale: 'pt' },
+    },
+  ])('$name', ({ name, action, fallbackMessage, options }) => {
+    test('should throw a clear error if called before createKeycloak', async () => {
+      jest.resetModules()
+      const fresh = (await import('./keycloak')) as unknown as Record<string, () => Promise<void>>
+      await expect(fresh[name]()).rejects.toThrow(/Keycloak is not initialised/)
+    })
+
+    test('should pass the options to the adapter', async () => {
+      const adapterAction = jest.fn().mockImplementation(() => Promise.resolve())
+      ;(Keycloak as jest.Mock).mockImplementation(() => ({ [name]: adapterAction }))
+
+      createKeycloak(keycloakConfig)
+      await action(options)
+
+      expect(adapterAction).toHaveBeenCalledWith(options)
+      expect(hasFailed).not.toHaveBeenCalled()
+      expect(isAuthenticated).not.toHaveBeenCalled()
+      expect(clearToken).not.toHaveBeenCalled()
+    })
+
+    test('should report and rethrow an adapter rejection as an Error', async () => {
+      ;(Keycloak as jest.Mock).mockImplementation(() => ({
+        [name]: jest.fn().mockImplementation(() => Promise.reject(true)),
+      }))
+
+      createKeycloak(keycloakConfig)
+
+      await expect(action()).rejects.toThrow(new RegExp(`^${fallbackMessage}$`))
+      expect(hasFailed).toHaveBeenCalledWith(expect.objectContaining({ message: fallbackMessage }))
     })
   })
 })

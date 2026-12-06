@@ -192,13 +192,32 @@ instance.interceptors.request.use(
 
 Always call `getToken()` when you need a token to send. The `token` value exposed by `useKeycloak()` is a snapshot from the last time the token was set — it is not refreshed in the background, so it will eventually expire in place and be rejected by your API. `getToken()` refreshes it when needed and updates the reactive state.
 
+## Login, Logout and Registration
+
+Helper functions are exported to start the Keycloak login, logout and registration flows. They can be used anywhere, including outside components (e.g. in a vue-router guard or an HTTP client interceptor), and are also returned by `useKeycloak()`.
+
+| Function | Type                                                                                 | Description                                  |
+| -------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
+| login    | <pre>(options?: [KeycloakLoginOptions][LoginOptions]) => Promise\<void\></pre>       | Redirects to the Keycloak login page.        |
+| logout   | <pre>(options?: [KeycloakLogoutOptions][LogoutOptions]) => Promise\<void\></pre>     | Redirects to the Keycloak logout endpoint.   |
+| register | <pre>(options?: [KeycloakRegisterOptions][RegisterOptions]) => Promise\<void\></pre> | Redirects to the Keycloak registration page. |
+
+The options are passed as they are to the keycloak-js adapter. If the adapter rejects, the error is reported through `hasFailed` and `error`, and the returned promise rejects with it.
+
+```typescript
+import { login } from '@josempgon/vue-keycloak'
+
+// Send the user to the login page and bring them back to the current route
+await login({ redirectUri: window.location.href })
+```
+
 ## Composition API
 
 ```vue
 <script setup>
 import { useKeycloak } from '@josempgon/vue-keycloak';
 
-const { isPending, isAuthenticated, error, username, userId, keycloak } = useKeycloak();
+const { isPending, isAuthenticated, error, username, userId, logout } = useKeycloak();
 </script>
 
 <template>
@@ -210,7 +229,7 @@ const { isPending, isAuthenticated, error, username, userId, keycloak } = useKey
     <h2>User: {{ username }}</h2>
     <h2>User ID: {{ userId }}</h2>
     <div>
-      <button @click="keycloak.logout()">Logout</button>
+      <button @click="logout()">Logout</button>
     </div>
   </div>
   <div v-if="error">
@@ -251,10 +270,15 @@ The `useKeycloak` function exposes the following data.
 
 #### Functions
 
-| Function         | Type                                                      | Description                                                       |
-| ---------------- | --------------------------------------------------------- | ----------------------------------------------------------------- |
-| hasRoles         | <pre>(roles: string[]) => boolean</pre>                   | Returns `true` if the user has all the given roles.               |
-| hasResourceRoles | <pre>(roles: string[], resource: string) => boolean</pre> | Returns `true` if the user has all the given roles in a resource. |
+| Function         | Type                                                                  | Description                                                       |
+| ---------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| hasRoles         | <pre>(roles: string[]) => boolean</pre>                               | Returns `true` if the user has all the given roles.               |
+| hasResourceRoles | <pre>(roles: string[], resource: string) => boolean</pre>             | Returns `true` if the user has all the given roles in a resource. |
+| login            | See [Login, Logout and Registration](#login-logout-and-registration). | Redirects to the Keycloak login page.                             |
+| logout           | See [Login, Logout and Registration](#login-logout-and-registration). | Redirects to the Keycloak logout endpoint.                        |
+| register         | See [Login, Logout and Registration](#login-logout-and-registration). | Redirects to the Keycloak registration page.                      |
+
+The `keycloak` instance gives direct access to the keycloak-js adapter for features this library does not wrap.
 
 # License
 
@@ -268,3 +292,6 @@ Maintained and extended by José Miguel Gonçalves (2021-present).
 [InitOptions]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L87-L241
 [TokenParsed]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L371-L386
 [Instance]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L425-L734
+[LoginOptions]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L243-L316
+[LogoutOptions]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L318-L328
+[RegisterOptions]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L330

@@ -1,5 +1,11 @@
 import Keycloak from 'keycloak-js'
-import type { KeycloakConfig, KeycloakInitOptions } from 'keycloak-js'
+import type {
+  KeycloakConfig,
+  KeycloakInitOptions,
+  KeycloakLoginOptions,
+  KeycloakLogoutOptions,
+  KeycloakRegisterOptions,
+} from 'keycloak-js'
 import { clearFailure, clearToken, hasFailed, isAuthenticated, isPending, setKeycloak, setToken } from './state'
 import { isNil, toError } from './utils'
 
@@ -8,11 +14,15 @@ export type KeycloakInstance = Keycloak | undefined
 let $keycloak: KeycloakInstance = undefined
 let creationFailed = false
 
-async function updateToken(minValidity: number): Promise<string> {
-  const keycloak = $keycloak
-  if (isNil(keycloak)) {
+function requireKeycloak(): Keycloak {
+  if (isNil($keycloak)) {
     throw new Error('[vue-keycloak] Keycloak is not initialised. Call createKeycloak() first.')
   }
+  return $keycloak
+}
+
+async function updateToken(minValidity: number): Promise<string> {
+  const keycloak = requireKeycloak()
   try {
     await keycloak.updateToken(minValidity)
     const { token, tokenParsed } = keycloak
@@ -42,6 +52,33 @@ async function updateToken(minValidity: number): Promise<string> {
 
 export async function getToken(minValidity = 10): Promise<string> {
   return updateToken(minValidity)
+}
+
+// login(), logout() and register() redirect away from the page, so the state is left as it
+// is; only a rejection from the adapter is recorded.
+async function redirect(action: () => Promise<void>, fallbackMessage: string): Promise<void> {
+  try {
+    await action()
+  } catch (err) {
+    const rejectionReason = toError(err, fallbackMessage)
+    hasFailed(rejectionReason)
+    throw rejectionReason
+  }
+}
+
+export async function login(options?: KeycloakLoginOptions): Promise<void> {
+  const keycloak = requireKeycloak()
+  return redirect(() => keycloak.login(options), 'Failed to log in')
+}
+
+export async function logout(options?: KeycloakLogoutOptions): Promise<void> {
+  const keycloak = requireKeycloak()
+  return redirect(() => keycloak.logout(options), 'Failed to log out')
+}
+
+export async function register(options?: KeycloakRegisterOptions): Promise<void> {
+  const keycloak = requireKeycloak()
+  return redirect(() => keycloak.register(options), 'Failed to open the registration page')
 }
 
 export function createKeycloak(config: KeycloakConfig): KeycloakInstance {
