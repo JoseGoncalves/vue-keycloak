@@ -42,9 +42,13 @@
   ],
   "keywords": [
     "vue",
+    "vue3",
     "keycloak",
     "keycloak-js",
-    "composition-api"
+    "composition-api",
+    "authentication",
+    "oidc",
+    "sso"
   ],
   "license": "Apache-2.0",
   "peerDependencies": {
