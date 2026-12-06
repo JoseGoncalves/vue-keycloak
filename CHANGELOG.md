@@ -1,3 +1,10 @@
+## [3.4.0](https://github.com/JoseGoncalves/vue-keycloak/compare/v3.3.11...v3.4.0) (2026-12-06)
+
+### Features
+
+* add login, logout and register helpers ([0e77eb0](https://github.com/JoseGoncalves/vue-keycloak/commit/0e77eb0d5fd772e174905e5161717425d7b4c74b))
+* add opt-in autoRefresh option ([c11d04e](https://github.com/JoseGoncalves/vue-keycloak/commit/c11d04edea0f850a98486f0f3f745fa1ea41e575))
+
 ## [3.3.11](https://github.com/JoseGoncalves/vue-keycloak/compare/v3.3.10...v3.3.11) (2026-08-24)
 
 ### Bug Fixes
