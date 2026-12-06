@@ -264,7 +264,7 @@ Originally developed by Gery Hirschfeld (2021).
 
 Maintained and extended by José Miguel Gonçalves (2021-present).
 
-[Config]: https://github.com/keycloak/keycloak-js/blob/26.2.1/lib/keycloak.d.ts#L27-L40
-[InitOptions]: https://github.com/keycloak/keycloak-js/blob/26.2.1/lib/keycloak.d.ts#L82-L231
-[TokenParsed]: https://github.com/keycloak/keycloak-js/blob/26.2.1/lib/keycloak.d.ts#L360-L375
-[Instance]: https://github.com/keycloak/keycloak-js/blob/26.2.1/lib/keycloak.d.ts#L399-L685
+[Config]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L28-L41
+[InitOptions]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L87-L241
+[TokenParsed]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L371-L386
+[Instance]: https://github.com/keycloak/keycloak-js/blob/26.2.5/lib/keycloak.d.ts#L425-L734
