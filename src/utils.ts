@@ -27,10 +27,6 @@ export function isString(value: unknown): value is string {
   return typeof value === 'string'
 }
 
-interface ErrorString {
-  error: string
-}
-
 // Normalises whatever a rejection carried into an Error. A real Error is adopted as it
 // is: `name` carries the error type, so renaming it would both mislabel the failure and
 // corrupt the object updateToken() rethrows. Keycloak reports protocol failures as
@@ -40,8 +36,8 @@ export function toError(err: unknown, fallbackMessage = 'Unknown'): Error {
   if (err instanceof Error) {
     return err
   }
-  if (isString((err as ErrorString)?.error)) {
-    return new Error((err as ErrorString).error)
+  if (isObject(err) && isString(err.error)) {
+    return new Error(err.error)
   }
   if (isString(err)) {
     return new Error(err)
