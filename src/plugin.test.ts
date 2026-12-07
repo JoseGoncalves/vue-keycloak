@@ -22,13 +22,7 @@ describe('vueKeycloak', () => {
   }
 
   beforeEach(() => {
-    appMock = {
-      config: {
-        globalProperties: {
-          $keycloak: undefined,
-        },
-      },
-    }
+    appMock = {}
     ;(createKeycloak as jest.Mock).mockClear()
     ;(initKeycloak as jest.Mock).mockClear()
     ;(configureAutoRefresh as jest.Mock).mockClear()
@@ -91,14 +85,6 @@ describe('vueKeycloak', () => {
     expect(state.hasFailed).toBe(false)
     expect(createKeycloak as jest.Mock).toHaveBeenCalledWith(keycloakConfig)
     expect(initKeycloak as jest.Mock).toHaveBeenCalledWith(defaultInitConfig)
-  })
-
-  test('should set globalProperties', async () => {
-    await vueKeycloak.install(appMock, { config: keycloakConfig })
-
-    expect(appMock.config.globalProperties.$keycloak).toBeDefined()
-    expect(createKeycloak as jest.Mock).toHaveBeenCalled()
-    expect(initKeycloak as jest.Mock).toHaveBeenCalled()
   })
 
   test('should call init with the default config', async () => {

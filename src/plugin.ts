@@ -84,8 +84,7 @@ export const vueKeycloak: ObjectPlugin = {
       ? { ...defaultInitConfig, ...keycloakPluginConfig.initOptions }
       : defaultInitConfig
 
-    const _keycloak = createKeycloak(keycloakConfig)
-    app.config.globalProperties.$keycloak = _keycloak
+    createKeycloak(keycloakConfig)
     configureAutoRefresh(autoRefreshMinValidity)
 
     await initKeycloak(keycloakInitOptions)
