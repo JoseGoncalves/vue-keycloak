@@ -157,6 +157,19 @@ describe('vueKeycloak', () => {
       expect(configureOrder).toBeLessThan(initOrder)
     })
 
+    test.each([60, '60', [60], () => 60])('should have error if autoRefresh is %p', async autoRefresh => {
+      await vueKeycloak.install(appMock, {
+        config: keycloakConfig,
+        autoRefresh: autoRefresh as unknown as boolean,
+      })
+
+      expect(state.hasFailed).toBe(true)
+      expect(state.error?.message).toBe('The autoRefresh option must be a boolean or an object')
+      expect(state.isPending).toBe(false)
+      expect(createKeycloak as jest.Mock).not.toHaveBeenCalled()
+      expect(initKeycloak as jest.Mock).not.toHaveBeenCalled()
+    })
+
     test.each([-1, Number.NaN, Number.POSITIVE_INFINITY, '30'])(
       'should have error if minValidity is %p',
       async minValidity => {

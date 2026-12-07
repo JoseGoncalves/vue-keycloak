@@ -1,4 +1,4 @@
-import { isArray, isFunction, isNil, isNumber, isString, toError } from './utils'
+import { isArray, isBoolean, isFunction, isNil, isNumber, isObject, isString, toError } from './utils'
 
 describe('util', () => {
   const arr: unknown[] = []
@@ -16,6 +16,21 @@ describe('util', () => {
       expect(isArray(undefined)).toBe(false)
       expect(isArray(null)).toBe(false)
       expect(isArray(str)).toBe(false)
+    })
+  })
+
+  describe('isBoolean', () => {
+    test('should return true if it is a boolean', () => {
+      expect(isBoolean(true)).toBe(true)
+      expect(isBoolean(false)).toBe(true)
+      expect(isBoolean(0)).toBe(false)
+      expect(isBoolean('true')).toBe(false)
+      expect(isBoolean(fun)).toBe(false)
+      expect(isBoolean(prom)).toBe(false)
+      expect(isBoolean(arr)).toBe(false)
+      expect(isBoolean(obj)).toBe(false)
+      expect(isBoolean(undefined)).toBe(false)
+      expect(isBoolean(null)).toBe(false)
     })
   })
 
@@ -43,6 +58,20 @@ describe('util', () => {
       expect(isNumber(obj)).toBe(false)
       expect(isNumber(undefined)).toBe(false)
       expect(isNumber(null)).toBe(false)
+    })
+  })
+
+  describe('isObject', () => {
+    test('should return true if it is a non-null object that is not an array', () => {
+      expect(isObject(obj)).toBe(true)
+      expect(isObject(prom)).toBe(true)
+      expect(isObject(arr)).toBe(false)
+      expect(isObject(fun)).toBe(false)
+      expect(isObject(str)).toBe(false)
+      expect(isObject(30)).toBe(false)
+      expect(isObject(true)).toBe(false)
+      expect(isObject(undefined)).toBe(false)
+      expect(isObject(null)).toBe(false)
     })
   })
 

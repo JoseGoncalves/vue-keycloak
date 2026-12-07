@@ -3,7 +3,7 @@ import type { KeycloakConfig, KeycloakInitOptions } from 'keycloak-js'
 import { hasFailed, isPending } from './state'
 import { defaultAutoRefreshMinValidity, defaultInitConfig } from './const'
 import { configureAutoRefresh, createKeycloak, initKeycloak } from './keycloak'
-import { isFunction, isNil, isNumber } from './utils'
+import { isBoolean, isFunction, isNil, isNumber, isObject } from './utils'
 
 interface AutoRefreshOptions {
   minValidity?: number
@@ -65,7 +65,14 @@ export const vueKeycloak: ObjectPlugin = {
       return
     }
 
-    const autoRefreshMinValidity = resolveAutoRefresh(keycloakPluginConfig.autoRefresh)
+    const { autoRefresh } = keycloakPluginConfig
+    if (!isNil(autoRefresh) && !isBoolean(autoRefresh) && !isObject(autoRefresh)) {
+      isPending(false)
+      hasFailed(new Error('The autoRefresh option must be a boolean or an object'))
+      return
+    }
+
+    const autoRefreshMinValidity = resolveAutoRefresh(autoRefresh)
     if (autoRefreshMinValidity === null) {
       isPending(false)
       hasFailed(new Error('The autoRefresh minValidity must be a non-negative number'))

@@ -2,6 +2,10 @@ export function isArray(value: unknown): value is unknown[] {
   return Array.isArray(value)
 }
 
+export function isBoolean(value: unknown): value is boolean {
+  return typeof value === 'boolean'
+}
+
 export function isFunction(fun: unknown): fun is (...args: unknown[]) => unknown {
   return typeof fun === 'function'
 }
@@ -12,6 +16,11 @@ export function isNil(value: unknown): value is undefined | null {
 
 export function isNumber(value: unknown): value is number {
   return typeof value === 'number'
+}
+
+// A non-null object that is not an array.
+export function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !isArray(value)
 }
 
 export function isString(value: unknown): value is string {
