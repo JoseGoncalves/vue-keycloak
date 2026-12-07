@@ -1,3 +1,14 @@
+## [3.4.1](https://github.com/JoseGoncalves/vue-keycloak/compare/v3.4.0...v3.4.1) (2026-12-07)
+
+### Bug Fixes
+
+* reject an autoRefresh option that is not a boolean or an object ([89d3f89](https://github.com/JoseGoncalves/vue-keycloak/commit/89d3f89b990e2a0718e78dc996aa56f8c6353c73))
+* stop exposing the keycloak instance as a global property ([df0e8fe](https://github.com/JoseGoncalves/vue-keycloak/commit/df0e8fe8cc6204371f829bf8b3655cbb66141a79))
+
+### Internal
+
+* use isObject to narrow the error shape in toError ([4f1074a](https://github.com/JoseGoncalves/vue-keycloak/commit/4f1074a810a7f3b94a88769dccb19aaf8ac8cc0b))
+
 ## [3.4.0](https://github.com/JoseGoncalves/vue-keycloak/compare/v3.3.11...v3.4.0) (2026-12-06)
 
 ### Features
