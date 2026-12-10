@@ -52,13 +52,13 @@ pnpm add @josempgon/vue-keycloak keycloak-js
 Import the library into your Vue app entry point.
 
 ```typescript
-import { vueKeycloak } from '@josempgon/vue-keycloak'
+import { vueKeycloak } from '@josempgon/vue-keycloak';
 ```
 
 Apply the library to the Vue app instance.
 
 ```typescript
-const app = createApp(App)
+const app = createApp(App);
 
 app.use(vueKeycloak, {
   config: {
@@ -66,16 +66,16 @@ app.use(vueKeycloak, {
     realm: 'my-realm',
     clientId: 'my-app',
   }
-})
+});
 ```
 
 ### Configuration
 
-| Object      | Type                                          | Required | Description                              |
-| ----------- | --------------------------------------------- | -------- | ---------------------------------------- |
-| config      | [`KeycloakConfig`][Config]                    | Yes      | Keycloak configuration.                  |
-| initOptions | [`KeycloakInitOptions`][InitOptions]          | No       | Keycloak init options.                   |
-| autoRefresh | `boolean \| { minValidity?: number }`         | No       | Background refresh of the access token. Off by default. See [Automatic Token Refresh](#automatic-token-refresh). |
+| Option      | Type                                  | Required | Description                                                                                                         |
+| ----------- | ------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| config      | [`KeycloakConfig`][Config]            | Yes      | Keycloak configuration.                                                                                             |
+| initOptions | [`KeycloakInitOptions`][InitOptions]  | No       | Keycloak init options.                                                                                              |
+| autoRefresh | `boolean \| { minValidity?: number }` | No       | Background refresh of the access token. Off by default.<br>See [Automatic Token Refresh](#automatic-token-refresh). |
 
 #### `initOptions` Default Value
 
@@ -90,12 +90,13 @@ app.use(vueKeycloak, {
 User-provided `initOptions` are **merged** with the defaults above, so you only need to specify values you want to override.
 
 #### Dynamic Keycloak Configuration
+
 Use the example below to generate a dynamic Keycloak configuration. In that example the Keycloak adapter is initialized in silent `check-sso` mode. Be aware that this mode could have limited functionality with recent browser versions (check [Modern Browsers with Tracking Protection](https://www.keycloak.org/securing-apps/javascript-adapter#_modern_browsers) for additional info).
 
 ```typescript
 app.use(vueKeycloak, async () => {
-  const url = await getAuthBaseUrl()
-  const silentCheckSsoRedirectUri = `${location.origin}/silent-check-sso.html`
+  const url = await getAuthBaseUrl();
+  const silentCheckSsoRedirectUri = `${location.origin}/silent-check-sso.html`;
   return {
     config: {
       url,
@@ -106,43 +107,44 @@ app.use(vueKeycloak, async () => {
       onLoad: 'check-sso',
       silentCheckSsoRedirectUri,
     },
-  }
-})
+  };
+});
 ```
 
 When using `silentCheckSsoRedirectUri`, you must serve a `silent-check-sso.html` file at that path. See the [Keycloak documentation](https://www.keycloak.org/securing-apps/javascript-adapter#_using_the_adapter) for the required file contents.
 
 ### Use with vue-router
+
 `app.use()` does not await async plugins, so if you need authentication to complete before the rest of your app setup (e.g. router initialization), call `vueKeycloak.install` directly and await it:
 
 **router/index.js**
-```typescript
-import { createRouter, createWebHistory } from 'vue-router'
+```javascript
+import { createRouter, createWebHistory } from 'vue-router';
 
-const routes = [ /* Your routes */ ]
+const routes = [ /* Your routes */ ];
 
 const initRouter = () => {
-  const history = createWebHistory(import.meta.env.BASE_URL)
-  return createRouter({ history, routes })
-}
+  const history = createWebHistory(import.meta.env.BASE_URL);
+  return createRouter({ history, routes });
+};
 
-export { initRouter }
+export { initRouter };
 ```
 
 **main.js**
 ```javascript
-import { createApp } from 'vue'
-import { vueKeycloak } from '@josempgon/vue-keycloak'
-import vueKeycloakConfig from './config/vueKeycloak.js'
-import App from './App.vue'
-import { initRouter } from './router'
+import { createApp } from 'vue';
+import { vueKeycloak } from '@josempgon/vue-keycloak';
+import vueKeycloakConfig from './config/vueKeycloak.js';
+import App from './App.vue';
+import { initRouter } from './router';
 
-const app = createApp(App)
+const app = createApp(App);
 
-await vueKeycloak.install(app, vueKeycloakConfig)
+await vueKeycloak.install(app, vueKeycloakConfig);
 
-app.use(initRouter())
-app.mount('#app')
+app.use(initRouter());
+app.mount('#app');
 ```
 
 If you are building for a browser that does not support [Top-level await](https://caniuse.com/mdn-javascript_operators_await_top_level), you should wrap the Vue plugin and router initialization in an async [IIFE](https://developer.mozilla.org/en-US/docs/Glossary/IIFE):
@@ -162,33 +164,31 @@ A helper function is exported to manage the access token.
 
 ### getToken
 
-| Function         | Type                                                   | Description                                                            |
-| ---------------- | ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| getToken         | <pre>(minValidity?: number) => Promise\<string\></pre> | Returns a promise that resolves with the current access token.         |
+```typescript
+getToken(minValidity?: number): Promise<string>
+```
 
-The token will be refreshed if expires within `minValidity` seconds. The `minValidity` parameter is optional and defaults to 10. If -1 is passed as `minValidity`, the token will be forcibly refreshed.
+Returns a promise that resolves with the current access token. The token will be refreshed if it expires within `minValidity` seconds. The `minValidity` parameter is optional and defaults to 10. If -1 is passed as `minValidity`, the token will be forcibly refreshed.
 
 A typical usage for this function is to be called before every API call, using a request interceptor in your HTTP client library.
 
 ```typescript
-import axios from 'axios'
-import { getToken } from '@josempgon/vue-keycloak'
+import axios from 'axios';
+import { getToken } from '@josempgon/vue-keycloak';
 
 // Create an instance of axios with the base URL read from the environment
-const baseURL = import.meta.env.VITE_API_URL
-const instance = axios.create({ baseURL })
+const baseURL = import.meta.env.VITE_API_URL;
+const instance = axios.create({ baseURL });
 
 // Request interceptor for API calls
 instance.interceptors.request.use(
   async config => {
-    const token = await getToken()
-    config.headers['Authorization'] = `Bearer ${token}`
-    return config
+    const token = await getToken();
+    config.headers['Authorization'] = `Bearer ${token}`;
+    return config;
   },
-  error => {
-    Promise.reject(error)
-  },
-)
+  error => Promise.reject(error),
+);
 ```
 
 Always call `getToken()` when you need a token to send. The `token` value exposed by `useKeycloak()` is a snapshot from the last time the token was set — unless [`autoRefresh`](#automatic-token-refresh) is enabled, it is not refreshed in the background, so it will eventually expire in place and be rejected by your API. `getToken()` refreshes it when needed and updates the reactive state.
@@ -201,14 +201,14 @@ Enable `autoRefresh` to refresh the access token in the background, shortly befo
 app.use(vueKeycloak, {
   config: { /* ... */ },
   autoRefresh: true, // refreshes 30 seconds before the access token expires
-})
+});
 ```
 
 ```typescript
 app.use(vueKeycloak, {
   config: { /* ... */ },
   autoRefresh: { minValidity: 60 }, // refreshes 60 seconds before the access token expires
-})
+});
 ```
 
 The library schedules the refresh on its own timer. It does not set any keycloak-js callback (`onTokenExpired`, `onAuthLogout`, …), so those remain free for your application.
@@ -217,25 +217,31 @@ A few things to be aware of:
 
 - **Idle sessions are kept alive.** Every refresh counts as activity for Keycloak's *SSO Session Idle* timeout, so a user with the app open stays logged in until *SSO Session Max* is reached.
 - **A failed refresh stops the timer.** The failure is reported through `hasFailed` and `error`. The timer starts again the next time a token refresh succeeds, for example on your next `getToken()` call.
-- If `minValidity` is longer than half of the token lifetime, the refresh happens half way through the lifetime instead.
+- If `minValidity` is longer than half of the token lifetime, the refresh happens halfway through the lifetime instead.
 
 ## Login, Logout and Registration
 
 Helper functions are exported to start the Keycloak login, logout and registration flows. They can be used anywhere, including outside components (e.g. in a vue-router guard or an HTTP client interceptor), and are also returned by `useKeycloak()`.
 
-| Function | Type                                                                                 | Description                                  |
-| -------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
-| login    | <pre>(options?: [KeycloakLoginOptions][LoginOptions]) => Promise\<void\></pre>       | Redirects to the Keycloak login page.        |
-| logout   | <pre>(options?: [KeycloakLogoutOptions][LogoutOptions]) => Promise\<void\></pre>     | Redirects to the Keycloak logout endpoint.   |
-| register | <pre>(options?: [KeycloakRegisterOptions][RegisterOptions]) => Promise\<void\></pre> | Redirects to the Keycloak registration page. |
+```typescript
+login(options?: KeycloakLoginOptions): Promise<void>
+logout(options?: KeycloakLogoutOptions): Promise<void>
+register(options?: KeycloakRegisterOptions): Promise<void>
+```
+
+| Function | Options                                      | Description                                  |
+| -------- | -------------------------------------------- | -------------------------------------------- |
+| login    | [`KeycloakLoginOptions`][LoginOptions]       | Redirects to the Keycloak login page.        |
+| logout   | [`KeycloakLogoutOptions`][LogoutOptions]     | Redirects to the Keycloak logout endpoint.   |
+| register | [`KeycloakRegisterOptions`][RegisterOptions] | Redirects to the Keycloak registration page. |
 
 The options are passed as they are to the keycloak-js adapter. If the adapter rejects, the error is reported through `hasFailed` and `error`, and the returned promise rejects with it.
 
 ```typescript
-import { login } from '@josempgon/vue-keycloak'
+import { login } from '@josempgon/vue-keycloak';
 
 // Send the user to the login page and bring them back to the current route
-await login({ redirectUri: window.location.href })
+await login({ redirectUri: window.location.href });
 ```
 
 ## Composition API
@@ -281,33 +287,38 @@ The `useKeycloak` function exposes the following data.
 
 #### Reactive State
 
-| State           | Type                                                   | Description                                                         |
-| --------------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
-| keycloak        | `ShallowRef<`[`Keycloak`][Instance]`>`                 | Instance of the keycloak-js adapter.                                |
-| isAuthenticated | `Ref<boolean>`                                         | If `true` the user is authenticated.                                |
-| isPending       | `Ref<boolean>`                                         | If `true` the authentication request is still pending.              |
-| hasFailed       | `Ref<boolean>`                                         | If `true` an error occurred on initialization or Keycloak request.  |
-| error           | `Ref<Error \| null>`                                   | Info on error that occurred (null if no error)                      |
-| token           | `Ref<string>`                                          | Raw value of the access token. May be expired.                      |
-| decodedToken    | `Ref<`[`KeycloakTokenParsed`][TokenParsed]`>`          | Decoded value of the access token.                                  |
-| username        | `Ref<string>`                                          | Username. Extracted from `decodedToken['preferred_username']`.      |
-| userId          | `Ref<string>`                                          | User identifier. Extracted from `decodedToken['sub']`.              |
-| roles           | `Ref<string[]>`                                        | List of the user's roles.                                           |
-| resourceRoles   | `Ref<Record<string, string[]>>`                        | List of the user's roles in specific resources.                     |
+| State           | Type                                          | Description                                                                                    |
+| --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| keycloak        | `ShallowRef<`[`Keycloak`][Instance]`>`        | Instance of the keycloak-js adapter.                                                           |
+| isAuthenticated | `Ref<boolean>`                                | If `true` the user is authenticated.                                                           |
+| isPending       | `Ref<boolean>`                                | If `true` the authentication request is still pending.                                         |
+| hasFailed       | `Ref<boolean>`                                | If `true` an error occurred on initialization or Keycloak request.                             |
+| error           | `Ref<Error \| null>`                          | The error that occurred, or `null` if none.                                                    |
+| token           | `Ref<string>`                                 | Raw value of the access token. May be expired.                                                 |
+| decodedToken    | `Ref<`[`KeycloakTokenParsed`][TokenParsed]`>` | Decoded value of the access token.                                                             |
+| username        | `Ref<string>`                                 | Username. Extracted from `decodedToken['preferred_username']`.                                 |
+| userId          | `Ref<string>`                                 | User identifier. Extracted from `decodedToken['sub']`.                                         |
+| roles           | `Ref<string[]>`                               | The user's realm roles. Extracted from `decodedToken['realm_access']`.                         |
+| resourceRoles   | `Ref<Record<string, string[]>>`               | The user's client roles, keyed by client ID. Extracted from `decodedToken['resource_access']`. |
 
 #### Functions
 
-| Function         | Type                                                                  | Description                                                       |
-| ---------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| hasRoles         | <pre>(roles: string[]) => boolean</pre>                               | Returns `true` if the user has all the given roles.               |
-| hasResourceRoles | <pre>(roles: string[], resource: string) => boolean</pre>             | Returns `true` if the user has all the given roles in a resource. |
-| login            | See [Login, Logout and Registration](#login-logout-and-registration). | Redirects to the Keycloak login page.                             |
-| logout           | See [Login, Logout and Registration](#login-logout-and-registration). | Redirects to the Keycloak logout endpoint.                        |
-| register         | See [Login, Logout and Registration](#login-logout-and-registration). | Redirects to the Keycloak registration page.                      |
+```typescript
+hasRoles(roles: string[]): boolean
+hasResourceRoles(roles: string[], resource: string): boolean
+```
+
+| Function         | Description                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| hasRoles         | Returns `true` if the user has all the given roles.                                                                   |
+| hasResourceRoles | Returns `true` if the user has all the given roles in a resource.                                                     |
+| login            | Redirects to the Keycloak login page.<br>See [Login, Logout and Registration](#login-logout-and-registration).        |
+| logout           | Redirects to the Keycloak logout endpoint.<br>See [Login, Logout and Registration](#login-logout-and-registration).   |
+| register         | Redirects to the Keycloak registration page.<br>See [Login, Logout and Registration](#login-logout-and-registration). |
 
 The `keycloak` instance gives direct access to the keycloak-js adapter for features this library does not wrap.
 
-# License
+## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
