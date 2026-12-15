@@ -4,6 +4,8 @@ updates:
     directory: '/'
     schedule:
       interval: 'daily'
+      time: '18:00'
+      timezone: 'Europe/Lisbon'
     cooldown:
       default-days: 2
     open-pull-requests-limit: 10
