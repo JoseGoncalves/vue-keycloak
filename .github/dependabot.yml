@@ -12,19 +12,7 @@ updates:
     commit-message:
       prefix: 'chore'
     ignore:
-      - dependency-name: 'vue'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'keycloak-js'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'semantic-release'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@semantic-release/*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'eslint'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@eslint/*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'typescript'
+      - dependency-name: '*'
         update-types: ['version-update:semver-major']
     groups:
       lint:
