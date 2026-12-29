@@ -26,8 +26,7 @@
     "lint": "eslint .",
     "lint:fix": "npm run lint -- --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "release:dry": "semantic-release --dry-run --no-ci"
+    "format:check": "prettier --check ."
   },
   "type": "module",
   "main": "./dist/index.cjs",
@@ -57,8 +56,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@semantic-release/changelog": "^8.0.0",
-    "@semantic-release/git": "^12.0.0",
     "@types/jest": "^30.0.0",
     "eslint": "^10.17.0",
     "jest": "^30.5.2",
@@ -67,7 +64,6 @@
     "prettier": "^3.10.2",
     "rimraf": "^6.1.5",
     "rollup": "^4.71.1",
-    "semantic-release": "^26.0.2",
     "ts-jest": "^29.4.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",

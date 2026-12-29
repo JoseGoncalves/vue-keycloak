@@ -33,7 +33,3 @@ updates:
           - 'rollup'
           - 'typescript'
           - 'rimraf'
-      release:
-        patterns:
-          - 'semantic-release'
-          - '@semantic-release/*'

@@ -27,8 +27,8 @@ jobs:
         with:
           node-version: 26
 
-      # Trusted publishing (OIDC) requires npm >= 11.5.1
-      - run: npm install -g npm@latest
+      # Trusted publishing (OIDC) requires npm >= 11.5.1. Bump the major by hand.
+      - run: npm install -g npm@12
 
       - run: npm ci
 
@@ -38,6 +38,7 @@ jobs:
 
       - run: npm run build
 
-      - run: npx semantic-release ${{ inputs.dry_run && '--dry-run' || '' }}
+      # Bump the majors by hand: Dependabot doesn't see them.
+      - run: npx -y -p semantic-release@26 -p @semantic-release/changelog@8 -p @semantic-release/git@12 semantic-release ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
